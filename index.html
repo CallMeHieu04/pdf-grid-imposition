@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gom Trang PDF (N-Up / 4-Up Layout) - Phan Minh Hiếu</title>
+  <meta name="description" content="Công cụ trực tuyến giúp gom ghép nhiều trang PDF (2, 4, 6, 9 trang) vào một trang A4 duy nhất. Tùy chỉnh lề, khoảng cách và xem trước trực quan tức thì.">
+  <meta name="author" content="Phan Minh Hiếu">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- CDNs: pdf.js for preview, pdf-lib for processing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header Area -->
+    <header>
+      <div class="logo-section">
+        <div class="logo-icon">
+          <!-- Multi-page grid SVG icon -->
+          <svg viewBox="0 0 24 24">
+            <path d="M3 5c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V5zm2 0v4h4V5H5zm10-2c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-4zm0 2h4v4h-4V5H3v14c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2H5v-2h4c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H5V5zm10 10v4h4v-4h-4zm0-2c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2h-4z"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>PDF Grid Imposition</h1>
+          <p>Gom và ghép nhiều trang PDF vào một tờ A4 duy nhất</p>
+        </div>
+      </div>
+      
+      <div class="credit-badge">
+        <span>Phát triển bởi</span>
+        <span class="author">Phan Minh Hiếu</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Column: Upload and Customization Settings -->
+      <section class="left-column glass-panel">
+        
+        <!-- File Upload Drag & Drop Area -->
+        <div class="form-group">
+          <div class="dropzone-container" id="dropzone">
+            <input type="file" id="file-input" accept="application/pdf">
+            <div class="upload-icon-wrapper">
+              <svg viewBox="0 0 24 24">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+              </svg>
+            </div>
+            <div class="dropzone-text">
+              <h3>Chọn file PDF hoặc kéo thả tại đây</h3>
+              <p>Hỗ trợ tệp tài liệu PDF tối đa 100MB</p>
+            </div>
+            <button class="dropzone-btn" type="button">Chọn tệp từ máy tính</button>
+          </div>
+        </div>
+
+        <!-- File Info Display (Hidden by default, shown when file loaded) -->
+        <div class="form-group" id="file-info-container" style="display: none;">
+          <div class="file-info-box">
+            <div class="file-info-icon">
+              <svg viewBox="0 0 24 24">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14H7v-2h3v2zm3-4h-3v-2h3v2zm3-4H7V7h10v2z"/>
+              </svg>
+            </div>
+            <div class="file-info-details">
+              <div class="file-name" id="info-file-name">filename.pdf</div>
+              <div class="file-meta">
+                <span id="info-file-size">0 KB</span>
+                <span>•</span>
+                <span id="info-file-pages">0 trang</span>
+              </div>
+            </div>
+            <button class="remove-file-btn" id="remove-file-btn" title="Gỡ file này">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--panel-border); margin: 1.5rem 0;">
+
+        <!-- Layout Controls Form -->
+        <form id="settings-form">
+          
+          <!-- Presets Section -->
+          <div class="form-group">
+            <h2 class="section-title">Bố cục trang ghép</h2>
+            <div class="grid-presets">
+              
+              <!-- 1-up -->
+              <label class="preset-card">
+                <input type="radio" name="grid-preset" value="1x1">
+                <div class="preset-content">
+                  <div class="preset-icon preset-icon-1x1">
+                    <span></span>
+                  </div>
+                  <div class="preset-label">1 trang</div>
+                </div>
+              </label>
+
+              <!-- 2-up Horizontal -->
+              <label class="preset-card">
+                <input type="radio" name="grid-preset" value="2x1">
+                <div class="preset-content">
+                  <div class="preset-icon preset-icon-2x1">
+                    <span></span><span></span>
+                  </div>
+                  <div class="preset-label">2 trang (2x1)</div>
+                </div>
+              </label>
+
+              <!-- 2-up Vertical -->
+              <label class="preset-card">
+                <input type="radio" name="grid-preset" value="1x2">
+                <div class="preset-content">
+                  <div class="preset-icon preset-icon-1x2">
+                    <span></span><span></span>
+                  </div>
+                  <div class="preset-label">2 trang (1x2)</div>
+                </div>
+              </label>
+
+              <!-- 4-up (2x2) - Default Recommended -->
+              <label class="preset-card">
+                <input type="radio" name="grid-preset" value="2x2" checked>
+                <div class="preset-content">
+                  <div class="preset-icon preset-icon-2x2">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="preset-label">4 trang (2x2)</div>
+                </div>
+              </label>
+
+              <!-- 6-up Horizontal -->
+              <label class="preset-card">
+                <input type="radio" name="grid-preset" value="3x2">
+                <div class="preset-content">
+                  <div class="preset-icon preset-icon-3x2">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="preset-label">6 trang (3x2)</div>
+                </div>
+              </label>
+
+              <!-- 9-up (3x3) -->
+              <label class="preset-card">
+                <input type="radio" name="grid-preset" value="3x3">
+                <div class="preset-content">
+                  <div class="preset-icon preset-icon-3x3">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="preset-label">9 trang (3x3)</div>
+                </div>
+              </label>
+              
+            </div>
+          </div>
+
+          <!-- Page Orientation & Ordering -->
+          <div class="form-group">
+            <h2 class="section-title">Định dạng & Hướng giấy</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              
+              <div>
+                <label for="orientation-select">Hướng giấy A4</label>
+                <div class="select-wrapper">
+                  <select id="orientation-select">
+                    <option value="portrait" selected>Dọc (Portrait)</option>
+                    <option value="landscape">Ngang (Landscape)</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div>
+                <label for="order-select">Thứ tự sắp xếp</label>
+                <div class="select-wrapper">
+                  <select id="order-select">
+                    <option value="horizontal" selected>Ngang (Trái &rarr; Phải)</option>
+                    <option value="vertical">Dọc (Trên &rarr; Dưới)</option>
+                  </select>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+
+          <!-- Outer Margins and Spacing sliders -->
+          <div class="form-group">
+            <h2 class="section-title">Lề & Khoảng cách</h2>
+            
+            <div style="margin-bottom: 1rem;">
+              <label for="margin-range">Lề ngoài trang giấy</label>
+              <div class="range-container">
+                <input type="range" id="margin-range" min="0" max="50" value="15">
+                <span class="range-val" id="margin-val">15pt</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="gap-range">Khoảng cách giữa các trang con</label>
+              <div class="range-container">
+                <input type="range" id="gap-range" min="0" max="30" value="8">
+                <span class="range-val" id="gap-val">8pt</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Page Range Selection -->
+          <div class="form-group">
+            <h2 class="section-title">Phạm vi trang xử lý</h2>
+            <label for="page-range-input">Trang cần in</label>
+            <input type="text" id="page-range-input" value="Tất cả" placeholder="VD: 1-5, 8, 11-12 hoặc Tất cả">
+            <p class="input-desc">Để trống hoặc nhập "Tất cả" để ghép toàn bộ các trang.</p>
+          </div>
+
+          <!-- Page Border Toggle -->
+          <div class="form-group">
+            <h2 class="section-title">Tùy chọn hiển thị</h2>
+            <label class="toggle-wrapper" for="border-toggle">
+              <span class="toggle-label">Vẽ viền quanh mỗi trang con</span>
+              <div class="toggle-switch">
+                <input type="checkbox" id="border-toggle" checked>
+                <div class="toggle-slider"></div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Action Button -->
+          <div class="action-btn-container">
+            <button class="btn-primary" type="button" id="process-btn" disabled>
+              <svg viewBox="0 0 24 24">
+                <path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z"/>
+              </svg>
+              <span>Ghép và tải file PDF</span>
+            </button>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="progress-container" id="progress-container">
+            <div class="progress-header">
+              <span class="progress-status" id="progress-status">Đang tải file...</span>
+              <span class="progress-pct" id="progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- Right Column: Interactive Live Preview -->
+      <section class="right-column glass-panel">
+        
+        <div class="preview-header">
+          <div class="preview-title-section">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+            <h2>Xem trước trang kết quả</h2>
+          </div>
+          
+          <!-- Zoom and sheet navigation buttons -->
+          <div class="preview-controls">
+            <button class="preview-btn" id="zoom-out-btn" title="Thu nhỏ">
+              <svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
+            </button>
+            <button class="preview-btn" id="zoom-in-btn" title="Phóng to">
+              <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            </button>
+            <span class="sheet-counter" id="sheet-counter">Trang 0 / 0</span>
+            <button class="preview-btn" id="prev-sheet-btn" title="Trang kết quả trước">
+              <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <button class="preview-btn" id="next-sheet-btn" title="Trang kết quả sau">
+              <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sheet Workspace Grid Area -->
+        <div class="preview-workspace" id="preview-workspace">
+          
+          <!-- Initial Default Placeholder (Before file is uploaded) -->
+          <div class="preview-empty-state" id="empty-state">
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24">
+                <path d="M11.5 9H13v6h-1.5zM9 11h1.5v4H9zm5-2h1.5v6H14zm5.5-5H4.5c-.83 0-1.5.67-1.5 1.5v13c0 .83.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5v-13c0-.83-.67-1.5-1.5-1.5zm0 15H4.5V5.5h15V19z"/>
+              </svg>
+            </div>
+            <h3>Giao diện xem trước</h3>
+            <p>Tải tệp PDF của bạn lên để xem cách các trang được sắp xếp trước khi xuất bản.</p>
+          </div>
+
+          <!-- Active Simulated Sheet Container (Will render dynamically in JS) -->
+          <div class="sheets-container" id="sheets-container" style="display: none;">
+            <!-- Single A4 Sheet Preview -->
+            <div class="a4-sheet" id="simulated-a4-sheet">
+              <!-- Grid cells will be appended dynamically by JavaScript -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Info Footer -->
+        <div class="info-footer">
+          <span>Hỗ trợ in ấn văn phòng chuyên nghiệp</span>
+          <span>&copy; 2026. Thiết kế bởi <a href="#" target="_blank">Phan Minh Hiếu</a></span>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification Message Container -->
+  <div class="toast-msg" id="toast-notification">
+    <span id="toast-text">Thông báo</span>
+  </div>
+
+  <!-- JS Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>

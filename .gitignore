@@ -1,0 +1,14 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Test files (optional - có thể bỏ dòng này nếu muốn giữ file mẫu)
+# test_6pages.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
